@@ -67,6 +67,8 @@ class GeneralPreferencesModel : public QObject, public muse::Contextable, public
     Q_PROPERTY(
         bool autoUpdateNewAppVersion READ autoUpdateNewAppVersion WRITE setAutoUpdateNewAppVersion NOTIFY autoUpdateNewAppVersionChanged)
 
+    Q_PROPERTY(bool isMcpServerEnabled READ isMcpServerEnabled WRITE setMcpServerEnabled NOTIFY isMcpServerEnabledChanged)
+
     muse::GlobalInject<appshell::IAppShellConfiguration> configuration;
     muse::GlobalInject<muse::languages::ILanguagesConfiguration> languagesConfiguration;
     muse::GlobalInject<muse::shortcuts::IShortcutsConfiguration> shortcutsConfiguration;
@@ -103,6 +105,8 @@ public:
     Q_INVOKABLE bool isAppUpdatable() const;
     Q_INVOKABLE QString museScorePrivacyPolicyUrl() const;
 
+    bool isMcpServerEnabled() const;
+
 public slots:
     void setCurrentLanguageCode(const QString& currentLanguageCode);
     void setCurrentKeyboardLayout(const QString& keyboardLayout);
@@ -113,6 +117,7 @@ public slots:
     void setStartupScorePath(const QString& scorePath);
     void setNeedCheckForNewAppVersion(bool value);
     void setAutoUpdateNewAppVersion(bool value);
+    void setMcpServerEnabled(bool enabled);
 
 signals:
     void languagesChanged(QVariantList languages);
@@ -131,6 +136,7 @@ signals:
 
     void needCheckForNewAppVersionChanged(bool value);
     void autoUpdateNewAppVersionChanged(bool value);
+    void isMcpServerEnabledChanged(bool enabled);
 
 private:
     muse::Progress m_languageUpdateProgress;

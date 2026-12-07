@@ -23,12 +23,17 @@
 
 #include "languages/languageserrors.h"
 
+#include "settings.h"
+
 #include "log.h"
 #include "translation.h"
 
 using namespace mu::preferences;
 using namespace muse;
 using namespace muse::languages;
+
+//! NOTE: Must match the setting key read by RControlContext::onInit()
+static const muse::Settings::Key MCP_ENABLED_KEY("rcontrol", "rcontrol/mcp");
 
 GeneralPreferencesModel::GeneralPreferencesModel(QObject* parent)
     : QObject(parent), muse::Contextable(muse::iocCtxForQmlObject(this))
@@ -60,6 +65,10 @@ void GeneralPreferencesModel::load()
 
     updateConfiguration()->needCheckForUpdateChanged().onNotify(this, [this]() {
         emit needCheckForNewAppVersionChanged(needCheckForNewAppVersion());
+    });
+
+    settings()->valueChanged(MCP_ENABLED_KEY).onReceive(this, [this](const Val&) {
+        emit isMcpServerEnabledChanged(isMcpServerEnabled());
     });
 }
 
@@ -300,6 +309,21 @@ void GeneralPreferencesModel::setAutoUpdateNewAppVersion(bool value)
 
     updateConfiguration()->setAutoUpdateEnabled(value);
     emit autoUpdateNewAppVersionChanged(value);
+}
+
+bool GeneralPreferencesModel::isMcpServerEnabled() const
+{
+    return settings()->value(MCP_ENABLED_KEY).toString() == "on";
+}
+
+void GeneralPreferencesModel::setMcpServerEnabled(bool enabled)
+{
+    if (enabled == isMcpServerEnabled()) {
+        return;
+    }
+
+    //! NOTE: The rcontrol module reads this setting on startup, so a restart is required.
+    settings()->setSharedValue(MCP_ENABLED_KEY, Val(enabled ? "on" : "off"));
 }
 
 QString GeneralPreferencesModel::museScorePrivacyPolicyUrl() const

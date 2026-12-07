@@ -122,6 +122,19 @@ PreferencesPage {
 
         SeparatorLine { }
 
+        McpServerSection {
+            isMcpServerEnabled: preferencesModel.isMcpServerEnabled
+
+            navigation.section: root.navigationSection
+            navigation.order: root.navigationOrderStart + 4
+
+            onMcpServerEnabledChangeRequested: function(enabled) {
+                preferencesModel.isMcpServerEnabled = enabled
+            }
+        }
+
+        SeparatorLine { }
+
         AutomaticUpdateSection {
             isAppUpdatable: preferencesModel.isAppUpdatable()
             needCheckForNewAppVersion: preferencesModel.needCheckForNewAppVersion
@@ -129,7 +142,7 @@ PreferencesPage {
             museScorePrivacyPolicyUrl: preferencesModel.museScorePrivacyPolicyUrl()
 
             navigation.section: root.navigationSection
-            navigation.order: root.navigationOrderStart + 4
+            navigation.order: root.navigationOrderStart + 5
 
             onNeedCheckForNewAppVersionChangeRequested: function(check) {
                 preferencesModel.needCheckForNewAppVersion = check
